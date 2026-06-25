@@ -1,4 +1,4 @@
--- CREATE DATABASE order_digger;-- 
+CREATE DATABASE order_digger; 
 
 USE order_digger;
  CREATE TABLE customers (customer_id INT PRIMARY KEY AUTO_INCREMENT,name VARCHAR(20),email VARCHAR(50),address VARCHAR(255));
@@ -44,14 +44,49 @@ SELECT * FROM products ORDER BY  price DESC;
 UPDATE products SET price=50000 WHERE product_name="laptop";
 DELETE FROM products WHERE stock=0;
 SELECT * FROM products WHERE price BETWEEN 500 AND 2000;
-SELECT * FROM products WHERE price=MAX(price) OR price=MIN(price);
--- Most expensive product
-SELECT * FROM products ORDER BY price DESC LIMIT 1;
-
--- Cheapest product
-SELECT * FROM products ORDER BY price ASC LIMIT 1;
+SELECT * FROM products WHERE price = (SELECT MAX(price) FROM products) OR price = (SELECT MIN(price) FROM products);
 
 
+CREATE TABLE OrderDetails (
+    OrderDetailID INT PRIMARY KEY,
+    OrderID INT,
+    ProductID INT,
+    Quantity INT,
+    SubTotal DECIMAL(10,2),
+    FOREIGN KEY (ProductID) REFERENCES products(product_id)
+);
+INSERT INTO OrderDetails (OrderDetailID, OrderID, ProductID, Quantity, SubTotal)
+VALUES(1, 1, 101, 2, 110000.00),
+    (2, 1, 105, 1, 800.00),
+    (3, 2, 102, 3, 75000.00),
+    (4, 3, 104, 5, 7500.00),
+    (5, 4, 103, 2, 6000.00);
+SELECT * FROM OrderDetails;
+SELECT
+    od.OrderDetailID,
+    od.OrderID,
+    p.product_name,
+    od.Quantity,
+    od.SubTotal
+FROM OrderDetails od
+JOIN products p
+ON od.ProductID = p.product_id
+WHERE od.OrderID = 1;
+SELECT SUM(SubTotal) AS Total_Revenue FROM OrderDetails;
 
+SELECT p.product_name,SUM(od.Quantity) AS Total_Quantity
+FROM OrderDetails od
+JOIN products p
+ON od.ProductID = p.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY Total_Quantity DESC
+LIMIT 3;
+
+SELECT p.product_name,COUNT(*) AS Times_Sold
+FROM OrderDetails od
+JOIN products p
+ON od.ProductID = p.product_id
+WHERE od.ProductID = 101
+GROUP BY p.product_name;
 
  
