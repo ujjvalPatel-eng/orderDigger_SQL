@@ -258,4 +258,5 @@ This project demonstrates how to:
 
 ## Author
 
-Developed as a practice project for learning MySQL database design and querying.
+**Ujjval Patel**  
+Aspiring Data Analyst
